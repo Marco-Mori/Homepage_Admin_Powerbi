@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Homepage — Power BI Apps</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --border: #e8e6e1;
+  --border-hover: #d0cec8;
+  --text: #1a1a1a;
+  --text-muted: #888;
+  --text-hint: #aaa;
+  --accent: #1D9E75;
+  --accent-light: #e1f5ee;
+  --accent-dark: #178a65;
+  --red: #A32D2D;
+  --red-light: #fcebeb;
+  --orange: #ef9f27;
+  --orange-light: #faeeda;
+  --radius: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+.shell { max-width: 1300px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+.header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.header h1 { font-size: 20px; font-weight: 600; }
+.header .badge { font-size: 12px; background: var(--accent-light); color: var(--accent); padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+
+/* Toolbar */
+.toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; background: var(--surface); padding: 12px 16px; border-radius: var(--radius); border: 1px solid var(--border); }
+.toolbar select { padding: 8px 14px; font-size: 14px; font-family: inherit; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); min-width: 320px; cursor: pointer; outline: none; }
+.toolbar select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29,158,117,0.1); }
+.toolbar .status { font-size: 13px; color: var(--text-muted); }
+.toolbar .spacer { flex: 1; }
+.toolbar .save-btn { padding: 8px 20px; font-size: 14px; font-weight: 600; font-family: inherit; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+.toolbar .save-btn:hover { background: var(--accent-dark); }
+.toolbar .save-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Layout */
+.content { display: flex; gap: 20px; align-items: flex-start; }
+.board-area { flex: 1; min-width: 0; }
+.preview-area { width: 280px; flex-shrink: 0; position: sticky; top: 24px; }
+
+/* Board */
+.board { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; min-height: 300px; align-items: flex-start; }
+.column { min-width: 210px; max-width: 280px; flex: 1; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); display: flex; flex-direction: column; max-height: 70vh; }
+.column.unassigned { border: 2px dashed var(--border-hover); background: var(--bg); }
+.col-header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.col-title { font-size: 13px; font-weight: 600; color: #555; flex: 1; outline: none; }
+.col-title[contenteditable]:hover { background: #f5f4f0; border-radius: 4px; }
+.col-title[contenteditable]:focus { background: #fef9e7; border-radius: 4px; padding: 0 4px; }
+.col-count { font-size: 11px; background: var(--bg); color: var(--text-muted); padding: 2px 8px; border-radius: 10px; }
+.col-order { font-size: 11px; color: var(--text-hint); cursor: pointer; }
+.col-order:hover { color: var(--accent); }
+.col-body { padding: 6px; flex: 1; overflow-y: auto; min-height: 50px; transition: background 0.15s; }
+.col-body.drag-over { background: var(--accent-light); }
+
+/* Cards */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 5px; font-size: 12px; cursor: grab; transition: all 0.12s; display: flex; align-items: center; gap: 6px; line-height: 1.35; }
+.card:hover { border-color: var(--accent); }
+.card.dragging { opacity: 0.35; transform: scale(0.96); }
+.card .grip { color: #ccc; font-size: 14px; cursor: grab; user-select: none; flex-shrink: 0; }
+.card .name { flex: 1; word-break: break-word; }
+.card .idx { font-size: 10px; color: var(--text-hint); background: var(--bg); padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+.column.unassigned .card { border-left: 3px solid var(--orange); }
+
+/* Add group */
+.add-col-btn { min-width: 140px; align-self: flex-start; padding: 12px 16px; border: 2px dashed var(--border-hover); border-radius: var(--radius); background: transparent; font-family: inherit; font-size: 13px; color: var(--text-hint); cursor: pointer; transition: all 0.15s; flex-shrink: 0; }
+.add-col-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Preview */
+.preview { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; }
+.preview-label { font-size: 11px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.preview-group { margin-bottom: 10px; }
+.preview-gname { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 3px; }
+.preview-report { font-size: 11px; color: #555; padding: 3px 8px; margin: 2px 0; background: var(--bg); border-radius: 4px; }
+.preview-report::before { content: "▸ "; color: var(--accent); }
+.preview-warn { font-size: 12px; color: var(--orange); margin-bottom: 8px; }
+
+/* Save log */
+.save-log { margin-top: 16px; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); padding: 14px; font-size: 13px; line-height: 1.6; display: none; }
+.save-log.visible { display: block; }
+.save-log .ok { color: var(--accent); }
+.save-log .err { color: var(--red); }
+.save-log .warn { color: var(--orange); }
+
+/* Loading */
+.loading { text-align: center; padding: 60px 20px; color: var(--text-muted); font-size: 14px; }
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.6s linear infinite; margin-right: 8px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Empty */
+.empty { padding: 40px; text-align: center; color: var(--text-hint); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <h1>Gestione Homepage App</h1>
+    <span class="badge" id="appCount"></span>
+  </div>
+  <div class="toolbar">
+    <select id="appSelect" disabled><option>Caricamento...</option></select>
+    <span class="status" id="status"></span>
+    <span class="spacer"></span>
+    <button class="save-btn" id="saveBtn" disabled onclick="saveChanges()">Nessuna modifica</button>
+  </div>
+  <div id="mainContent">
+    <div class="loading"><span class="spinner"></span>Caricamento app...</div>
+  </div>
+  <div class="save-log" id="saveLog"></div>
+</div>
+
+<script>
+// === CONFIG ===
+const TENANT = "9bd2cbc7-f3d1-412b-9fde-ddfe45b8dcef";
+const CLIENT_ID = "INSERISCI_CLIENT_ID";
+const CLIENT_SECRET = "INSERISCI_CLIENT_SECRET";
+const UDF_BASE = "https://6aaf849e380a41d88229d90e1e551c28.z6a.userdatafunctions.fabric.microsoft.com/v1/workspaces/6aaf849e-380a-41d8-8229-d90e1e551c28/userDataFunctions/afd641fc-1ff6-4eeb-8bbe-26d36a9991e1/functions";
+
+// === STATE ===
+let token = null;
+let apps = [];
+let configsCache = {};
+let currentApp = null;
+let currentState = [];
+let originalState = [];
+let draggedEl = null;
+
+// === AUTH ===
+async function getToken() {
+  const r = await fetch(`https://login.microsoftonline.com/${TENANT}/oauth2/v2.0/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: CLIENT_ID,
+      client_secret: CLIENT_SECRET,
+      scope: "https://analysis.windows.net/powerbi/api/.default"
+    })
+  });
+  const d = await r.json();
+  if (d.access_token) { token = d.access_token; return; }
+  throw new Error("Auth failed: " + JSON.stringify(d));
+}
+
+async function callUdf(func, payload = {}) {
+  if (!token) await getToken();
+  const r = await fetch(`${UDF_BASE}/${func}/invoke`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  if (r.status === 401) { await getToken(); return callUdf(func, payload); }
+  if (!r.ok) throw new Error(`UDF ${func}: HTTP ${r.status}`);
+  const d = await r.json();
+  if (d.status === "Succeeded") return JSON.parse(d.output);
+  throw new Error(`UDF ${func}: ${JSON.stringify(d.errors)}`);
+}
+
+// === INIT ===
+async function init() {
+  try {
+    await getToken();
+    apps = await callUdf("getAppList");
+    apps.sort((a, b) => a.app_name.localeCompare(b.app_name));
+
+    const sel = document.getElementById("appSelect");
+    sel.innerHTML = '<option value="">— Scegli un\'app —</option>' +
+      apps.map(a => `<option value="${esc(a.app_name)}">${esc(a.app_name)} (${a.report_count})</option>`).join("");
+    sel.disabled = false;
+    sel.onchange = () => loadApp(sel.value);
+
+    document.getElementById("appCount").textContent = `${apps.length} app`;
+    document.getElementById("mainContent").innerHTML = '<div class="empty">Seleziona un\'app dal menu per iniziare</div>';
+  } catch (e) {
+    document.getElementById("mainContent").innerHTML = `<div class="empty" style="color:var(--red);">Errore: ${esc(e.message)}</div>`;
+  }
+}
+
+async function loadApp(appName) {
+  if (!appName) { document.getElementById("mainContent").innerHTML = '<div class="empty">Seleziona un\'app</div>'; return; }
+  currentApp = appName;
+  document.getElementById("status").textContent = "Caricamento...";
+  document.getElementById("saveLog").classList.remove("visible");
+
+  if (!configsCache[appName]) {
+    try { configsCache[appName] = await callUdf("getConfig", { appName }); }
+    catch (e) { document.getElementById("status").textContent = "Errore: " + e.message; return; }
+  }
+
+  currentState = JSON.parse(JSON.stringify(configsCache[appName]));
+  originalState = JSON.parse(JSON.stringify(configsCache[appName]));
+  renderAll();
+}
+
+// === RENDER ===
+function getGroups() {
+  const map = {};
+  currentState.forEach(r => {
+    if (!map[r.group_name]) map[r.group_name] = { name: r.group_name, order: r.group_order, reports: [] };
+    map[r.group_name].reports.push(r);
+  });
+  Object.values(map).forEach(g => g.reports.sort((a, b) => a.report_order - b.report_order));
+  return Object.values(map).sort((a, b) => {
+    if (a.name === "Non classificato") return -1;
+    if (b.name === "Non classificato") return 1;
+    return a.order - b.order;
+  });
+}
+
+function renderAll() {
+  const groups = getGroups();
+  const unassigned = currentState.filter(r => r.group_name === "Non classificato").length;
+  const total = currentState.length;
+  document.getElementById("status").textContent = `${total} report` + (unassigned ? ` · ${unassigned} da assegnare` : "");
+
+  let html = '<div class="content"><div class="board-area"><div class="board">';
+
+  groups.forEach(g => {
+    const isU = g.name === "Non classificato";
+    html += `<div class="column${isU ? " unassigned" : ""}" data-group="${esc(g.name)}">`;
+    html += `<div class="col-header">`;
+    if (isU) {
+      html += `<span class="col-title">Non classificato</span>`;
+    } else {
+      html += `<span class="col-title" contenteditable="true" data-oldname="${esc(g.name)}" onblur="renameGroup(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${esc(g.name)}</span>`;
+      html += `<span class="col-order" title="Clicca per cambiare ordine gruppo" onclick="changeGroupOrder(this,'${esc(g.name)}')">#${g.order}</span>`;
+    }
+    html += `<span class="col-count">${g.reports.length}</span></div>`;
+    html += `<div class="col-body" data-group="${esc(g.name)}" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">`;
+
+    g.reports.forEach((r, i) => {
+      html += `<div class="card" draggable="true" data-id="${r.report_id}" ondragstart="onDragStart(event)" ondragend="onDragEnd(event)">`;
+      html += `<span class="grip">⠿</span>`;
+      html += `<span class="name">${esc(r.report_display_name)}</span>`;
+      html += `<span class="idx">${i + 1}</span>`;
+      html += `</div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  html += `<button class="add-col-btn" onclick="addGroup()">+ Nuovo gruppo</button>`;
+  html += `</div></div>`;
+
+  // Preview
+  html += `<div class="preview-area"><div class="preview">`;
+  html += `<div class="preview-label">Anteprima homepage</div>`;
+  const visibleGroups = groups.filter(g => g.name !== "Non classificato" && g.reports.length > 0);
+  if (unassigned > 0) html += `<div class="preview-warn">⚠ ${unassigned} report non classificati</div>`;
+  if (visibleGroups.length === 0) {
+    html += `<div style="color:var(--text-hint);font-size:13px;">Nessun gruppo configurato</div>`;
+  }
+  visibleGroups.forEach(g => {
+    html += `<div class="preview-group"><div class="preview-gname">${esc(g.name)} ⇨</div>`;
+    g.reports.forEach(r => { html += `<div class="preview-report">${esc(r.report_display_name)}</div>`; });
+    html += `</div>`;
+  });
+  html += `</div></div></div>`;
+
+  document.getElementById("mainContent").innerHTML = html;
+  checkChanges();
+}
+
+// === DRAG & DROP ===
+function onDragStart(e) {
+  draggedEl = e.target.closest(".card");
+  draggedEl.classList.add("dragging");
+  e.dataTransfer.setData("text/plain", draggedEl.dataset.id);
+  e.dataTransfer.effectAllowed = "move";
+}
+function onDragEnd(e) {
+  if (draggedEl) draggedEl.classList.remove("dragging");
+  draggedEl = null;
+  document.querySelectorAll(".col-body").forEach(el => el.classList.remove("drag-over"));
+}
+function onDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  e.currentTarget.classList.add("drag-over");
+
+  if (draggedEl && e.currentTarget.contains(draggedEl)) {
+    const cards = [...e.currentTarget.querySelectorAll(".card:not(.dragging)")];
+    const after = cards.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = e.clientY - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) return { offset, element: child };
+      return closest;
+    }, { offset: -Infinity }).element;
+    if (after) e.currentTarget.insertBefore(draggedEl, after);
+    else e.currentTarget.appendChild(draggedEl);
+  }
+}
+function onDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+
+function onDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-over");
+  if (!draggedEl) return;
+  const targetGroup = e.currentTarget.dataset.group;
+
+  const cards = [...e.currentTarget.querySelectorAll(".card:not(.dragging)")];
+  const after = cards.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = e.clientY - box.top - box.height / 2;
+    if (offset < 0 && offset > closest.offset) return { offset, element: child };
+    return closest;
+  }, { offset: -Infinity }).element;
+  if (after) e.currentTarget.insertBefore(draggedEl, after);
+  else e.currentTarget.appendChild(draggedEl);
+
+  syncFromDom();
+  renderAll();
+}
+
+function syncFromDom() {
+  document.querySelectorAll(".col-body").forEach(colBody => {
+    const group = colBody.dataset.group;
+    const cards = colBody.querySelectorAll(".card");
+    cards.forEach((card, idx) => {
+      const r = currentState.find(r => r.report_id === card.dataset.id);
+      if (r) { r.group_name = group; r.report_order = idx + 1; }
+    });
+  });
+  // Ricalcola group_order
+  const groups = [...new Set(currentState.filter(r => r.group_name !== "Non classificato").map(r => r.group_name))];
+  const orders = {};
+  currentState.forEach(r => { if (r.group_name !== "Non classificato") orders[r.group_name] = r.group_order; });
+  groups.sort((a, b) => (orders[a] || 99) - (orders[b] || 99));
+  groups.forEach((g, i) => { currentState.filter(r => r.group_name === g).forEach(r => r.group_order = i + 1); });
+}
+
+// === ACTIONS ===
+function renameGroup(el) {
+  const oldName = el.dataset.oldname;
+  const newName = el.textContent.trim();
+  if (!newName || newName === oldName) { el.textContent = oldName; return; }
+  currentState.filter(r => r.group_name === oldName).forEach(r => r.group_name = newName);
+  renderAll();
+}
+
+function changeGroupOrder(el, groupName) {
+  const current = currentState.find(r => r.group_name === groupName)?.group_order || 1;
+  const val = prompt(`Ordine per "${groupName}" (attuale: ${current}):`, current);
+  if (val === null) return;
+  const n = parseInt(val);
+  if (isNaN(n) || n < 1) return;
+  currentState.filter(r => r.group_name === groupName).forEach(r => r.group_order = n);
+  renderAll();
+}
+
+function addGroup() {
+  const name = prompt("Nome del nuovo gruppo:");
+  if (!name || !name.trim()) return;
+  // La colonna vuota apparirà dopo il render
+  // Per ora non serve aggiungere report — l'utente li trascinerà
+  renderAll();
+  // Aggiungi colonna vuota al DOM dopo il render
+  const board = document.querySelector(".board");
+  const addBtn = board.querySelector(".add-col-btn");
+  const maxOrder = Math.max(0, ...currentState.filter(r => r.group_name !== "Non classificato").map(r => r.group_order));
+  const col = document.createElement("div");
+  col.className = "column";
+  col.dataset.group = name;
+  col.innerHTML = `<div class="col-header"><span class="col-title" contenteditable="true" data-oldname="${esc(name)}" onblur="renameGroup(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${esc(name)}</span><span class="col-order">#${maxOrder + 1}</span><span class="col-count">0</span></div><div class="col-body" data-group="${esc(name)}" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)"></div>`;
+  board.insertBefore(col, addBtn);
+}
+
+// === CHANGES ===
+function getChanges() {
+  const changes = [];
+  currentState.forEach(r => {
+    const orig = originalState.find(o => o.report_id === r.report_id);
+    if (!orig) return;
+    if (r.group_name !== orig.group_name || r.group_order !== orig.group_order || r.report_order !== orig.report_order) {
+      changes.push(r);
+    }
+  });
+  return changes;
+}
+
+function checkChanges() {
+  const n = getChanges().length;
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = n === 0;
+  btn.textContent = n > 0 ? `Salva ${n} modifiche` : "Nessuna modifica";
+}
+
+// === SAVE ===
+async function saveChanges() {
+  const changes = getChanges();
+  if (!changes.length) return;
+
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "⏳ Salvataggio...";
+
+  const log = document.getElementById("saveLog");
+  log.classList.add("visible");
+  let logHtml = `<div>📋 Salvataggio ${changes.length} modifiche per "<b>${esc(currentApp)}</b>"...</div>`;
+  log.innerHTML = logHtml;
+
+  let success = 0, errors = 0;
+
+  for (const c of changes) {
+    try {
+      await callUdf("updateReport", {
+        appName: currentApp,
+        reportId: c.report_id,
+        groupName: c.group_name,
+        groupOrder: String(c.group_order),
+        reportOrder: String(c.report_order)
+      });
+      logHtml += `<div class="ok">  ✅ ${esc(c.report_display_name)}</div>`;
+      success++;
+    } catch (e) {
+      logHtml += `<div class="err">  ❌ ${esc(c.report_display_name)}: ${esc(e.message)}</div>`;
+      errors++;
+    }
+    log.innerHTML = logHtml;
+  }
+
+  if (errors === 0) {
+    logHtml += `<div style="margin-top:6px;"><b class="ok">✅ ${success} report aggiornati!</b></div>`;
+    logHtml += `<div>🔄 Aggiornamento homepage...</div>`;
+    log.innerHTML = logHtml;
+
+    try {
+      await callUdf("fullUpdate", { appName: currentApp });
+      logHtml += `<div class="ok"><b>✅ Homepage live!</b></div>`;
+    } catch (e) {
+      logHtml += `<div class="warn">⚠️ fullUpdate: ${esc(e.message)}</div>`;
+    }
+    log.innerHTML = logHtml;
+
+    // Refresh state
+    originalState = JSON.parse(JSON.stringify(currentState));
+    configsCache[currentApp] = JSON.parse(JSON.stringify(currentState));
+  } else {
+    logHtml += `<div class="warn"><b>⚠️ ${success} OK, ${errors} errori</b></div>`;
+    log.innerHTML = logHtml;
+  }
+
+  btn.textContent = "Salva modifiche";
+  checkChanges();
+}
+
+// === UTILS ===
+function esc(s) {
+  if (!s) return "";
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// === GO ===
+init();
+</script>
+</body>
+</html>
